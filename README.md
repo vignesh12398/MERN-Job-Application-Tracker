@@ -198,13 +198,15 @@ Suggestions from Code0 were manually evaluated and independently verified before
 - The application currently requires local environment configuration.
 - Automated API integration tests and frontend component tests are not yet implemented.
 
+
 ## Future Improvements
 
 - User authentication and user-specific application management.
 - Pagination for larger application lists.
-- Deployment and production configuration.
 - Additional automated API integration tests.
 - Frontend component testing.
+- Improved security with restricted CORS policies and production environment hardening.
+- Performance optimization for larger datasets.
 
 ## Author
 
