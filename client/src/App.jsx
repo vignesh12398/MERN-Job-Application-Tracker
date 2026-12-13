@@ -7,6 +7,9 @@ import {
     updateApplication,
     deleteApplication
 } from "./services/applicationService";
+import Sidebar from "./components/Sidebar";
+import StatCard from "./components/StatCard";
+import StatusChart from "./components/StatusChart";
 
 function App() {
     const [applications, setApplications] = useState([]);
@@ -19,21 +22,45 @@ function App() {
     const [statusFilter, setStatusFilter] = useState("All");
 
     const initialFormData = {
-    company: "",
-    role: "",
-    status: "Applied",
-    appliedDate: new Date().toISOString().split("T")[0],
-    location: "",
-    notes: ""
-};
+        company: "",
+        role: "",
+        status: "Applied",
+        appliedDate: new Date().toISOString().split("T")[0],
+        followUpDate: "",
+        location: "",
+        notes: ""
+    };
     const [formData, setFormData] = useState(initialFormData);
 
     // Dashboard statistics
+    // Follow-up reminders
+    const currentDate = new Date();
+    const todayDate = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(currentDate.getDate()).padStart(2, "0")}`;
+
+    const followUpReminders = applications.filter((app) => {
+        if (!app.followUpDate) return false;
+
+        if (app.status === "Selected" || app.status === "Rejected") {
+            return false;
+        }
+
+        const followUpDate = new Date(app.followUpDate)
+            .toISOString()
+            .split("T")[0];
+
+        return followUpDate <= todayDate;
+    });
     const totalApplications = applications.length;
+    const recentApplications = [...applications]
+        .sort(
+            (a, b) =>
+                new Date(b.appliedDate) - new Date(a.appliedDate)
+        )
+        .slice(0, 5);
 
     const appliedCount = applications.filter(
         (app) => app.status === "Applied"
-    ).length;                                               
+    ).length;
     const interviewCount = applications.filter(
         (app) => app.status === "Interview"
     ).length;
@@ -80,81 +107,84 @@ function App() {
 
     // Add application
     const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+        e.preventDefault();
+        setError("");
 
-    const company = formData.company.trim();
-    const role = formData.role.trim();
+        const company = formData.company.trim();
+        const role = formData.role.trim();
 
-    if (!company || !role || !formData.status) {
-        setError("Please fill in company, role and status.");
-        return;
-    }
-
-    const applicationData = {
-        ...formData,
-        company,
-        role
-    };
-setIsSaving(true);
-    try {
-        if (editingId) {
-            const updatedApplication = await updateApplication(
-                editingId,
-                applicationData
-            );
-
-            setApplications((prev) =>
-                prev.map((item) =>
-                    item._id === editingId ? updatedApplication : item
-                )
-            );
-
-            setEditingId(null);
-        } else {
-            const newApplication = await createApplication(applicationData);
-
-            setApplications((prev) => [newApplication, ...prev]);
+        if (!company || !role || !formData.status) {
+            setError("Please fill in company, role and status.");
+            return;
         }
 
-        setFormData({ ...initialFormData });
-        setSuccessMessage(
-    editingId
-        ? "Application updated successfully!"
-        : "Application added successfully!"
-);
-    } catch (err) {
-        setError(err.message || "Unable to save application.");
-    }
-    finally {
-    setIsSaving(false);
-}
-};
+        const applicationData = {
+            ...formData,
+            company,
+            role
+        };
+        setIsSaving(true);
+        try {
+            if (editingId) {
+                const updatedApplication = await updateApplication(
+                    editingId,
+                    applicationData
+                );
+
+                setApplications((prev) =>
+                    prev.map((item) =>
+                        item._id === editingId ? updatedApplication : item
+                    )
+                );
+
+                setEditingId(null);
+            } else {
+                const newApplication = await createApplication(applicationData);
+
+                setApplications((prev) => [newApplication, ...prev]);
+            }
+
+            setFormData({ ...initialFormData });
+            setSuccessMessage(
+                editingId
+                    ? "Application updated successfully!"
+                    : "Application added successfully!"
+            );
+        } catch (err) {
+            setError(err.message || "Unable to save application.");
+        }
+        finally {
+            setIsSaving(false);
+        }
+    };
     // Edit application status
     const handleEdit = (application) => {
-    setEditingId(application._id);
+        setEditingId(application._id);
 
-    setFormData({
-        company: application.company,
-        role: application.role,
-        status: application.status,
-        appliedDate: application.appliedDate
-            ? new Date(application.appliedDate).toISOString().split("T")[0]
-            : "",
-        location: application.location || "",
-        notes: application.notes || ""
-    });
+        setFormData({
+            company: application.company,
+            role: application.role,
+            status: application.status,
+            appliedDate: application.appliedDate
+                ? new Date(application.appliedDate).toISOString().split("T")[0]
+                : "",
+            followUpDate: application.followUpDate
+                ? new Date(application.followUpDate).toISOString().split("T")[0]
+                : "",
+            location: application.location || "",
+            notes: application.notes || ""
+        });
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-};
-const handleCancelEdit = () => {
-    setEditingId(null);
-    setFormData({ ...initialFormData });
-    setError("");
-};
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    };
+    const handleCancelEdit = () => {
+        setEditingId(null);
+        setFormData({ ...initialFormData });
+        setError("");
+    };
     // Delete application
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this application?")) {
@@ -167,8 +197,8 @@ const handleCancelEdit = () => {
             setApplications((prev) =>
                 prev.filter((item) => item._id !== id)
             );
-setSuccessMessage("Application deleted successfully!");
-setError("");
+            setSuccessMessage("Application deleted successfully!");
+            setError("");
             setError("");
         } catch (err) {
             setError(err.message);
@@ -180,188 +210,285 @@ setError("");
     }
 
     return (
-        <div className="app-container">
-            <header className="app-header">
-                <h1>Job Application Tracker</h1>
-                <p>Manage your job search journey in one place.</p>
-            </header>
+        <div className="dashboard-layout">
+            <Sidebar />
 
-            {/* Dashboard */}
-            <div className="dashboard-stats">
-                <div className="stat-card">
-                    <h3>Total Applications</h3>
-                    <p>{totalApplications}</p>
-                </div>
+            <main className="dashboard-main">
+                <div className="app-container" id="dashboard">
 
-                <div className="stat-card">
-                    <h3>Applied</h3>
-                    <p>{appliedCount}</p>
-                </div>
+                    <header className="app-header">
+                        <div>
+                            <p className="header-eyebrow">OVERVIEW</p>
+                            <h1>Job Application Dashboard</h1>
+                            <p>Track your applications and monitor your career progress.</p>
+                        </div>
+                    </header>
 
-                <div className="stat-card">
-                    <h3>Interviews</h3>
-                    <p>{interviewCount}</p>
-                </div>
 
-                <div className="stat-card">
-                    <h3>Selected</h3>
-                    <p>{selectedCount}</p>
-                </div>
-            </div>
 
-            <div className="main-layout">
-                {/* Add form */}
-                <section className="panel">
-                   <h2>{editingId ? "Edit Application" : "Add Application"}</h2>
-
-                    <form className="application-form" onSubmit={handleSubmit}>
-                        <input
-                            name="company"
-                            placeholder="Company Name"
-                            value={formData.company}
-                            onChange={handleChange}
-                            required
+                    {/* Dashboard Statistics */}
+                    <div className="dashboard-stats">
+                        <StatCard
+                            title="Total Applications"
+                            value={totalApplications}
+                            subtitle="Applications tracked"
                         />
 
-                        <input
-                            name="role"
-                            placeholder="Job Role"
-                            value={formData.role}
-                            onChange={handleChange}
-                            required
-                        />
-                        <input
-    type="date"
-    name="appliedDate"
-    value={formData.appliedDate}
-    onChange={handleChange}
-    required
-/>
-
-                        <select
-                            name="status"
-                            value={formData.status}
-                            onChange={handleChange}
-                            required
-                        >
-                            <option value="" disabled>Select Status</option>
-                            <option value="Applied">Applied</option>
-                            <option value="Assessment">Assessment</option>
-                            <option value="Interview">Interview</option>
-                            <option value="Selected">Selected</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
-
-                        <input
-                            name="location"
-                            placeholder="Location"
-                            value={formData.location}
-                            onChange={handleChange}
+                        <StatCard
+                            title="Applied"
+                            value={appliedCount}
+                            subtitle="Awaiting response"
                         />
 
-                        <textarea
-                            name="notes"
-                            placeholder="Notes"
-                            value={formData.notes}
-                            onChange={handleChange}
+                        <StatCard
+                            title="Interviews"
+                            value={interviewCount}
+                            subtitle="Interview opportunities"
                         />
 
-                       <button type="submit" disabled={isSaving}>
-    {isSaving
-        ? "Saving..."
-        : editingId
-            ? "Update Application"
-            : "Add Application"}
-</button>
-{editingId && (
-    <button
-        type="button"
-        onClick={handleCancelEdit}
-        disabled={isSaving}
-    >
-        Cancel
-    </button>
-
-)}
-                    </form>
-                </section>
-
-                {/* Application list */}
-                <section className="panel">
-                    <div className="application-list-header">
-                        <h2>My Applications ({totalApplications})</h2>
+                        <StatCard
+                            title="Selected"
+                            value={selectedCount}
+                            subtitle="Successful applications"
+                        />
                     </div>
 
-                    <div className="filters">
-                        <input
-                            placeholder="Search company or role..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
 
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                        >
-                            <option value="All">All Statuses</option>
-                            <option value="Applied">Applied</option>
-                            <option value="Assessment">Assessment</option>
-                            <option value="Interview">Interview</option>
-                            <option value="Selected">Selected</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
+                    {/* Analytics Section */}
+                    <div className="analytics-section" id="analytics">
+                        <StatusChart applications={applications} />
                     </div>
+                    {/* Follow-up Reminders */}
+                    <section className="panel follow-up-section">
+                        <h2>Follow-up Reminders</h2>
 
-                    {error && (
-                        <p className="error-message">{error}</p>
-                    )}
-                    {successMessage && (
-    <p className="success-message">{successMessage}</p>
-)}
+                        {followUpReminders.length === 0 ? (
+                            <p>No follow-ups due. You're all caught up!</p>
+                        ) : (
+                            followUpReminders.map((application) => {
+                                const followUpDate = new Date(application.followUpDate)
+                                    .toISOString()
+                                    .split("T")[0];
 
-                    {filteredApplications.length === 0 ? (
-                        <p>No matching applications found.</p>
-                    ) : (
-                        filteredApplications.map((application) => (
-                            <div
-                                className="application-card"
-                                key={application._id}
-                            >
-                                <h3>{application.company}</h3>
-                                <p><strong>Role:</strong> {application.role}</p>
-                                <p>
-    Applied on: {new Date(application.appliedDate).toLocaleDateString("en-IN")}
-</p>
-                                <p><strong>Status:</strong> {application.status}</p>
-                                <p>
-                                    <strong>Location:</strong>{" "}
-                                    {application.location || "Not specified"}
-                                </p>
+                                const isOverdue = followUpDate < todayDate;
 
-                                {application.notes && (
-                                    <p><strong>Notes:</strong> {application.notes}</p>
-                                )}
-
-                                <div className="card-actions">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleEdit(application)}
+                                return (
+                                    <div
+                                        className="recent-application-item"
+                                        key={application._id}
                                     >
-                                        Edit
-                                    </button>
+                                        <div>
+                                            <h3>{application.company}</h3>
+                                            <p>{application.role}</p>
+                                            <p>
+                                                Follow-up:{" "}
+                                                {new Date(application.followUpDate)
+                                                    .toLocaleDateString("en-IN")}
+                                            </p>
+                                        </div>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDelete(application._id)}
-                                    >
-                                        Delete
-                                    </button>
+                                        <span className={`status-badge ${isOverdue ? "rejected" : "assessment"}`}>
+                                            {isOverdue ? "Overdue" : "Due Today"}
+                                        </span>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </section>
+                    {/* Recent Applications */}
+                    <section className="panel recent-applications">
+                        <h2>Recent Applications</h2>
+
+                        {recentApplications.length === 0 ? (
+                            <p>No applications yet.</p>
+                        ) : (
+                            recentApplications.map((application) => (
+                                <div
+                                    className="recent-application-item"
+                                    key={application._id}
+                                >
+                                    <div>
+                                        <h3>{application.company}</h3>
+                                        <p>{application.role}</p>
+                                    </div>
+
+                                    <span className={`status-badge ${application.status.toLowerCase()}`}>
+                                        {application.status}
+                                    </span>
                                 </div>
+                            ))
+                        )}
+                    </section>
+
+
+
+                    <div className="main-layout">
+                        {/* Add form */}
+                        <section className="panel">
+                            <h2>{editingId ? "Edit Application" : "Add Application"}</h2>
+
+                            <form className="application-form" onSubmit={handleSubmit}>
+                                <input
+                                    name="company"
+                                    placeholder="Company Name"
+                                    value={formData.company}
+                                    onChange={handleChange}
+                                    required
+                                />
+
+                                <input
+                                    name="role"
+                                    placeholder="Job Role"
+                                    value={formData.role}
+                                    onChange={handleChange}
+                                    required
+                                />
+                                <input
+                                    type="date"
+                                    name="appliedDate"
+                                    value={formData.appliedDate}
+                                    onChange={handleChange}
+                                    required
+                                />
+                                <label>
+                                    Follow-up Date (Optional)
+                                    <input
+                                        type="date"
+                                        name="followUpDate"
+                                        value={formData.followUpDate}
+                                        onChange={handleChange}
+                                    />
+                                </label>
+
+                                <select
+                                    name="status"
+                                    value={formData.status}
+                                    onChange={handleChange}
+                                    required
+                                >
+                                    <option value="" disabled>Select Status</option>
+                                    <option value="Applied">Applied</option>
+                                    <option value="Assessment">Assessment</option>
+                                    <option value="Interview">Interview</option>
+                                    <option value="Selected">Selected</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+
+                                <input
+                                    name="location"
+                                    placeholder="Location"
+                                    value={formData.location}
+                                    onChange={handleChange}
+                                />
+
+                                <textarea
+                                    name="notes"
+                                    placeholder="Notes"
+                                    value={formData.notes}
+                                    onChange={handleChange}
+                                />
+
+                                <button type="submit" disabled={isSaving}>
+                                    {isSaving
+                                        ? "Saving..."
+                                        : editingId
+                                            ? "Update Application"
+                                            : "Add Application"}
+                                </button>
+                                {editingId && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelEdit}
+                                        disabled={isSaving}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                )}
+                            </form>
+                        </section>
+
+                        {/* Application list */}
+                        <section className="panel" id="applications">
+                            <div className="application-list-header">
+                                <h2>My Applications ({totalApplications})</h2>
                             </div>
-                        ))
-                    )}
-                </section>
-            </div>
+
+                            <div className="filters">
+                                <input
+                                    placeholder="Search company or role..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+
+                                <select
+                                    value={statusFilter}
+                                    onChange={(e) => setStatusFilter(e.target.value)}
+                                >
+                                    <option value="All">All Statuses</option>
+                                    <option value="Applied">Applied</option>
+                                    <option value="Assessment">Assessment</option>
+                                    <option value="Interview">Interview</option>
+                                    <option value="Selected">Selected</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+
+                            {error && (
+                                <p className="error-message">{error}</p>
+                            )}
+                            {successMessage && (
+                                <p className="success-message">{successMessage}</p>
+                            )}
+
+                            {filteredApplications.length === 0 ? (
+                                <p>No matching applications found.</p>
+                            ) : (
+                                filteredApplications.map((application) => (
+                                    <div
+                                        className="application-card"
+                                        key={application._id}
+                                    >
+                                        <h3>{application.company}</h3>
+                                        <p><strong>Role:</strong> {application.role}</p>
+                                        {application.followUpDate && (
+                                            <p>
+                                                <strong>Follow-up Date:</strong>{" "}
+                                                {new Date(application.followUpDate).toLocaleDateString("en-IN")}
+                                            </p>
+                                        )}
+                                        <p><strong>Status:</strong> {application.status}</p>
+                                        <p>
+                                            <strong>Location:</strong>{" "}
+                                            {application.location || "Not specified"}
+                                        </p>
+
+                                        {application.notes && (
+                                            <p><strong>Notes:</strong> {application.notes}</p>
+                                        )}
+
+                                        <div className="card-actions">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEdit(application)}
+                                            >
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(application._id)}
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </section>
+                    </div>
+                </div>
+            </main>
         </div>
     );
 }

@@ -16,7 +16,7 @@ const applicationSchema = new mongoose.Schema(
             required: [true, "Job role is required"],
             trim: true,
             minlength: [2, "Job role must contain at least 2 characters"],
-            maxlength: [100, "Job role cannot exceed 100 characters"]
+            maxlength: [100, "Job role cannot exceed 100 characters"] 
         },
 
         status: {
@@ -28,6 +28,10 @@ const applicationSchema = new mongoose.Schema(
         appliedDate: {
             type: Date,
             default: Date.now
+        },
+                followUpDate: {
+            type: Date,
+            default: null
         },
 
         location: {
