@@ -10,6 +10,8 @@ A full-stack MERN application designed to help users track, organize, and manage
 ## Architecture
 [![Architecture diagram of vignesh12398/mern-job-application-tracker](https://gitdiagram.com/vignesh12398/mern-job-application-tracker/diagram.png)](https://gitdiagram.com/vignesh12398/mern-job-application-tracker?utm_source=readme&utm_medium=picture)
 
+The architecture diagram illustrates the interaction between the React frontend, Express backend, and MongoDB database, including the major application components and data flow.
+
 ## Features
 
 ### Application Management
