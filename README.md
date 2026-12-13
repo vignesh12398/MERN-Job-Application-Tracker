@@ -150,9 +150,19 @@ npm test
 
 The current test suite validates the application model, including required fields, length restrictions, and valid application statuses.
 
-## Development Tools
+## Code0 Development Activities
 
-Code0 was used as an AI-assisted development and code-review tool during selected development activities. Suggestions were reviewed and changes were implemented and tested manually.
+Code0 was used for four development activities:
+
+1. **Architecture and Initial Code Review** – Reviewed the project structure, component organization, and overall application architecture.
+
+2. **Backend Validation and Error-Handling Review** – Reviewed API validation, error handling, and backend controller logic.
+
+3. **Frontend Review and Improvement Suggestions** – Reviewed the React components, API integration, form handling, and user interface.
+
+4. **Testing and Quality Review** – Reviewed CRUD operations, input validation, security considerations, and test coverage.
+
+Suggestions from Code0 were manually evaluated and independently verified before implementation. False positives were identified through manual API testing.
 
 ## Limitations
 
