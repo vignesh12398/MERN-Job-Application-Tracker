@@ -2,6 +2,13 @@
 
 A full-stack MERN application designed to help users track, organize, and manage job applications throughout the recruitment process.
 
+## Live Demo
+
+- **Frontend:** https://job-tracker-frontend-7iy3.onrender.com/
+- **Backend API:** https://job-tracker-api-kblm.onrender.com/
+- **GitHub Repository:** https://github.com/vignesh12398/MERN-Job-Application-Tracker
+
+
 ## Features
 
 ### Application Management
