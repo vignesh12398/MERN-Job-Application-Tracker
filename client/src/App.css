@@ -1,0 +1,281 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    background: #f4f6fb;
+    color: #1e293b;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 36px 24px;
+}
+
+.app-header {
+    margin-bottom: 30px;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 30px;
+    color: #172554;
+}
+
+.app-header p {
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card h3 {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 12px;
+}
+
+.stat-card p {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+    color: #1e3a8a;
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 19px;
+}
+
+.application-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.application-list-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.application-card {
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 13px;
+}
+
+.application-card h3 {
+    margin: 0 0 6px;
+}
+
+.application-card p {
+    color: #64748b;
+    margin: 6px 0;
+}
+
+.card-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.card-actions button:last-child {
+    background: #dc2626;
+}
+
+.card-actions button:last-child:hover {
+    background: #b91c1c;
+}
+
+.error-message {
+    color: #dc2626;
+    margin: 12px 0;
+}
+
+@media (max-width: 850px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .app-container {
+        padding: 20px 14px;
+    }
+}
+.panel h2 {
+    color: #172554;
+}
+
+.application-list-header h2 {
+    color: #172554;
+}
+select {
+    color: #1e293b;
+    background-color: #ffffff;
+    appearance: auto;
+    cursor: pointer;
+}
+
+select option {
+    color: #1e293b;
+    background-color: #ffffff;
+}
+.application-form select:invalid {
+    color: #9ca3af;
+}
+
+.application-form select:valid {
+    color: #1e293b;
+}
+
+.application-form select option {
+    color: #1e293b;
+}
+.application-form input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    color: #9ca3af;
+    padding: 11px 13px;
+    cursor: pointer;
+}
+.filters input {
+    color: #1e293b;
+    background-color: #ffffff;
+}
+
+.filters input::placeholder {
+    color: #9ca3af;
+}
+
+/* Consistent styling for all form fields */
+input,
+select,
+textarea {
+    color: #1e293b !important;
+    background-color: #ffffff !important;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+/* Text when a field is selected */
+input:focus,
+select:focus,
+textarea:focus {
+    color: #1e293b !important;
+    background-color: #ffffff !important;
+    outline: none;
+}
+
+/* Prevent Chrome autofill from changing field colours */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1e293b !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+.success-message {
+    color: #16a34a;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
