@@ -202,3 +202,14 @@ Suggestions from Code0 were manually evaluated and independently verified before
 ## Author
 
 Developed as a full-stack MERN application as part of a software development internship assessment.
+
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Applications
+![Applications](screenshots/applications.png)
+
+### Follow-up Reminders
+![Follow-up Reminders](screenshots/follow-ups.png)
