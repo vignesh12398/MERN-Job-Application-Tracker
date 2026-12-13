@@ -7,7 +7,8 @@ A full-stack MERN application designed to help users track, organize, and manage
 - **Frontend:** https://job-tracker-frontend-7iy3.onrender.com/
 - **Backend API:** https://job-tracker-api-kblm.onrender.com/
 - **GitHub Repository:** https://github.com/vignesh12398/MERN-Job-Application-Tracker
-
+## Architecture
+[![Architecture diagram of vignesh12398/mern-job-application-tracker](https://gitdiagram.com/vignesh12398/mern-job-application-tracker/diagram.png)](https://gitdiagram.com/vignesh12398/mern-job-application-tracker?utm_source=readme&utm_medium=picture)
 
 ## Features
 
