@@ -20,7 +20,15 @@ export const getApplications = async (req, res) => {
 // POST: Add a new application
 export const createApplication = async (req, res) => {
     try {
-        const { company, role, status, appliedDate, location, notes } = req.body;
+        const {
+    company,
+    role,
+    status,
+    appliedDate,
+    followUpDate,
+    location,
+    notes
+} = req.body;
 
         if (
             typeof company !== "string" ||
@@ -34,13 +42,14 @@ export const createApplication = async (req, res) => {
         }
 
         const application = await Application.create({
-            company,
-            role,
-            status,
-            appliedDate,
-            location,
-            notes
-        });
+    company,
+    role,
+    status,
+    appliedDate,
+    followUpDate,
+    location,
+    notes
+});
 
         res.status(201).json(application);
     } catch (error) {
